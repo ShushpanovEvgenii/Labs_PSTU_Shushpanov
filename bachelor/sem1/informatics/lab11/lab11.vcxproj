@@ -140,9 +140,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="lab11.cpp" />
-    <ClCompile Include="lab11DoubleList.cpp" />
-    <ClCompile Include="lab11Queue.cpp" />
-    <ClCompile Include="lab11Stack.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

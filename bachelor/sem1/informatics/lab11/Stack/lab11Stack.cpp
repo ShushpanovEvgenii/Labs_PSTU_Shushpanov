@@ -9,7 +9,11 @@ struct Node
     int data;
     Node* next;
 
-    Node(int value);
+    Node(int value)
+    {
+        data = value;
+        next = nullptr;
+    }
 };
 
 struct Stack
@@ -17,42 +21,48 @@ struct Stack
     Node* top;
     int size;
 
-    Stack();
+    Stack()
+    {
+        top = nullptr;
+        size = 0;
+    }
 
     void push(int value);
     int pop();
+
+    void pushBack(int value);
     void insertBefore(int key, int value);
-    void eraseK(int number, int K);
-    void print();
+    void insertK(int index, int K);
+    void eraseK(int index, int K);
+
+    void coutt();
+    void printSort();
+
+    void insertSorted(int value);
+    void sortInsertion();
+    void sortDescending();
+
     void save();
     void destroy();
     void load();
 };
 
-Node::Node(int value)
-{
-    data = value;
-    next = nullptr;
-}
-
-Stack::Stack()
-{
-    top = nullptr;
-    size = 0;
-}
-
 void Stack::push(int value)
 {
-    Node* newNode = new Node(value);
+    Node* temp = new Node(value);
 
-    newNode->next = top;
-    top = newNode;
-
+    temp->next = top;
+    top = temp;
     size++;
 }
 
 int Stack::pop()
 {
+    if (top == nullptr)
+    {
+        return 0;
+    }
+
     Node* temp = top;
     int value = temp->data;
 
@@ -64,63 +74,138 @@ int Stack::pop()
     return value;
 }
 
-void Stack::insertBefore(int key, int value)
+void Stack::pushBack(int value)
 {
-    Stack temp;
-    bool found = false;
+    Stack buffer;
 
-    while (top != nullptr && !found)
+    while (size > 0)
     {
-        if (top->data == key)
-        {
-            push(value);
-            found = true;
-        }
-        else
-        {
-            temp.push(pop());
-        }
+        buffer.push(pop());
     }
 
-    while (temp.top != nullptr)
-    {
-        push(temp.pop());
-    }
+    push(value);
 
-    if (!found)
+    while (buffer.size > 0)
     {
-        cout << "Ключ не найден!" << endl;
+        push(buffer.pop());
     }
 }
 
-void Stack::eraseK(int number, int K)
+void Stack::insertBefore(int key, int value)
 {
-    if (number < 1 || K < 0 || number > size)
+    if (top == nullptr)
     {
-        cout << "Некорректные данные!" << endl;
+        cout << "Стек пуст!\n";
         return;
     }
 
-    Stack temp;
+    Stack buffer;
 
-    for (int i = 1; i < number; i++)
+    while (size > 0 && top->data != key)
     {
-        temp.push(pop());
+        buffer.push(pop());
     }
 
-    for (int i = 0; i < K && top != nullptr; i++)
+    if (size == 0)
+    {
+        while (buffer.size > 0)
+        {
+            push(buffer.pop());
+        }
+
+        cout << "Элемент не найден!\n";
+        return;
+    }
+
+    push(value);
+
+    while (buffer.size > 0)
+    {
+        push(buffer.pop());
+    }
+}
+
+void Stack::insertK(int index, int K)
+{
+    if (index < 1 || index > size + 1 || K < 0)
+    {
+        cout << "Неверные данные!\n";
+        return;
+    }
+
+    if (K == 0)
+    {
+        return;
+    }
+
+    Stack buffer;
+    Stack input;
+
+    for (int i = 1; i < index; i++)
+    {
+        buffer.push(pop());
+    }
+
+    for (int i = 0; i < K; i++)
+    {
+        int value;
+
+        cout << "Введите элемент: ";
+        cin >> value;
+
+        input.push(value);
+    }
+
+    while (input.size > 0)
+    {
+        push(input.pop());
+    }
+
+    while (buffer.size > 0)
+    {
+        push(buffer.pop());
+    }
+}
+
+void Stack::eraseK(int index, int K)
+{
+    if (index < 1 || index > size || K < 0)
+    {
+        cout << "Неверные данные!\n";
+        return;
+    }
+
+    if (K == 0)
+    {
+        return;
+    }
+
+    Stack buffer;
+
+    for (int i = 1; i < index; i++)
+    {
+        buffer.push(pop());
+    }
+
+    for (int i = 0; i < K && size > 0; i++)
     {
         pop();
     }
 
-    while (temp.top != nullptr)
+    while (buffer.size > 0)
     {
-        push(temp.pop());
+        push(buffer.pop());
     }
 }
 
-void Stack::print()
+void Stack::coutt()
 {
+    if (top == nullptr)
+    {
+        cout << "Стек пуст!\n";
+        return;
+    }
+
     Node* current = top;
 
     while (current != nullptr)
@@ -132,13 +217,66 @@ void Stack::print()
     cout << endl;
 }
 
+void Stack::printSort()
+{
+    cout << "Стек: ";
+    coutt();
+}
+
+void Stack::insertSorted(int value)
+{
+    if (top == nullptr || top->data <= value)
+    {
+        push(value);
+        return;
+    }
+
+    int temp = pop();
+
+    insertSorted(value);
+
+    push(temp);
+}
+
+void Stack::sortInsertion()
+{
+    if (top == nullptr)
+    {
+        return;
+    }
+
+    int value = pop();
+
+    sortInsertion();
+
+    insertSorted(value);
+
+    printSort();
+}
+
+void Stack::sortDescending()
+{
+    if (size < 2)
+    {
+        cout << "Недостаточно элементов для сортировки!\n";
+        return;
+    }
+
+    cout << "\nСортировка вставками по убыванию:\n";
+
+    sortInsertion();
+
+    cout << "Итоговый стек: ";
+    coutt();
+}
+
 void Stack::save()
 {
     ofstream file("stack.txt");
 
-    if (!file)
+    if (!file.is_open())
     {
-        cout << "Ошибка открытия файла!" << endl;
+        cout << "Ошибка открытия файла!\n";
         return;
     }
 
@@ -151,7 +289,8 @@ void Stack::save()
     }
 
     file.close();
-    cout << "Стек записан в файл!" << endl;
+
+    cout << "Стек сохранен!\n";
 }
 
 void Stack::destroy()
@@ -166,29 +305,30 @@ void Stack::load()
 {
     ifstream file("stack.txt");
 
-    if (!file)
+    if (!file.is_open())
     {
-        cout << "Ошибка открытия файла!" << endl;
+        cout << "Ошибка открытия файла!\n";
         return;
     }
 
     destroy();
 
-    Stack temp;
+    Stack buffer;
     int value;
 
     while (file >> value)
     {
-        temp.push(value);
+        buffer.push(value);
     }
 
-    while (temp.top != nullptr)
+    while (buffer.size > 0)
     {
-        push(temp.pop());
+        push(buffer.pop());
     }
 
     file.close();
-    cout << "Стек восстановлен!" << endl;
+
+    cout << "Стек восстановлен!\n";
 }
 
 int main()
@@ -197,58 +337,72 @@ int main()
 
     Stack stack;
 
-    int n, value;
+    int n;
+    int value;
+    int number;
+    int K;
+    int key;
 
-    cout << "Количество элементов: ";
+    cout << "Введите количество элементов: ";
     cin >> n;
 
     for (int i = 0; i < n; i++)
     {
         cout << "Введите элемент: ";
         cin >> value;
-        stack.push(value);
+
+        stack.pushBack(value);
     }
 
-    cout << "Исходный стек: ";
-    stack.print();
+    cout << "\nИсходный стек:\n";
+    stack.coutt();
 
-    int number, K;
-
-    cout << "Номер элемента для удаления: ";
+    cout << "\nВведите номер элемента для удаления: ";
     cin >> number;
 
-    cout << "Количество элементов K: ";
+    cout << "Введите количество элементов для удаления: ";
     cin >> K;
 
     stack.eraseK(number, K);
 
-    cout << "После удаления: ";
-    stack.print();
+    cout << "\nПосле удаления:\n";
+    stack.coutt();
 
-    int key, newValue;
-
-    cout << "Введите ключ: ";
+    cout << "\nПеред каким элементом добавить новый элемент: ";
     cin >> key;
 
-    cout << "Введите новый элемент: ";
-    cin >> newValue;
+    cout << "Введите значение нового элемента: ";
+    cin >> value;
 
-    stack.insertBefore(key, newValue);
+    stack.insertBefore(key, value);
 
-    cout << "После добавления: ";
-    stack.print();
+    cout << "\nПосле добавления:\n";
+    stack.coutt();
+
+    cout << "\nВведите индекс для добавления K элементов: ";
+    cin >> number;
+
+    cout << "Введите количество элементов: ";
+    cin >> K;
+
+    stack.insertK(number, K);
+
+    cout << "\nПосле добавления K элементов:\n";
+    stack.coutt();
 
     stack.save();
 
     stack.destroy();
 
-    cout << "После уничтожения: ";
-    stack.print();
+    cout << "\nПосле уничтожения:\n";
+    stack.coutt();
 
     stack.load();
 
-    cout << "После восстановления: ";
-    stack.print();
+    cout << "\nПосле восстановления:\n";
+    stack.coutt();
+
+    stack.sortDescending();
 
     stack.destroy();
 

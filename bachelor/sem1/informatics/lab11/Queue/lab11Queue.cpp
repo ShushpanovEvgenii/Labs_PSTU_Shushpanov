@@ -9,7 +9,11 @@ struct Node
     int data;
     Node* next;
 
-    Node(int value);
+    Node(int value)
+    {
+        data = value;
+        next = nullptr;
+    }
 };
 
 struct Queue
@@ -18,44 +22,46 @@ struct Queue
     Node* rear;
     int size;
 
-    Queue();
+    Queue()
+    {
+        front = nullptr;
+        rear = nullptr;
+        size = 0;
+    }
 
     void enqueue(int value);
     int dequeue();
+
+    void pushBack(int value);
     void insertBefore(int key, int value);
-    void eraseK(int number, int K);
-    void print();
+    void insertK(int index, int K);
+    void eraseK(int index, int K);
+
+    void coutt();
+    void printSort();
+
+    void insertSorted(int value);
+    void sortInsertion();
+    void sortDescending();
+
     void save();
     void destroy();
     void load();
 };
 
-Node::Node(int value)
-{
-    data = value;
-    next = nullptr;
-}
-
-Queue::Queue()
-{
-    front = nullptr;
-    rear = nullptr;
-    size = 0;
-}
-
 void Queue::enqueue(int value)
 {
-    Node* newNode = new Node(value);
+    Node* temp = new Node(value);
 
     if (front == nullptr)
     {
-        front = newNode;
-        rear = newNode;
+        front = temp;
+        rear = temp;
     }
     else
     {
-        rear->next = newNode;
-        rear = newNode;
+        rear->next = temp;
+        rear = temp;
     }
 
     size++;
@@ -63,6 +69,11 @@ void Queue::enqueue(int value)
 
 int Queue::dequeue()
 {
+    if (front == nullptr)
+    {
+        return 0;
+    }
+
     Node* temp = front;
     int value = temp->data;
 
@@ -79,68 +90,140 @@ int Queue::dequeue()
     return value;
 }
 
-void Queue::insertBefore(int key, int value)
+void Queue::pushBack(int value)
 {
-    Queue temp;
-    bool found = false;
-
-    while (front != nullptr)
-    {
-        int current = dequeue();
-
-        if (current == key && !found)
-        {
-            temp.enqueue(value);
-            found = true;
-        }
-
-        temp.enqueue(current);
-    }
-
-    while (temp.front != nullptr)
-    {
-        enqueue(temp.dequeue());
-    }
-
-    if (!found)
-    {
-        cout << "Ключ не найден!" << endl;
-    }
+    enqueue(value);
 }
 
-void Queue::eraseK(int number, int K)
+void Queue::insertBefore(int key, int value)
 {
-    if (number < 1 || K < 0 || number > size)
+    if (front == nullptr)
     {
-        cout << "Некорректные данные!" << endl;
+        cout << "Очередь пуста!\n";
         return;
     }
 
-    Queue temp;
+    Queue buffer;
+    bool inserted = false;
+    int count = size;
 
-    for (int i = 1; i < number; i++)
+    for (int i = 0; i < count; i++)
     {
-        temp.enqueue(dequeue());
+        int current = dequeue();
+
+        if (!inserted && current == key)
+        {
+            buffer.enqueue(value);
+            inserted = true;
+        }
+
+        buffer.enqueue(current);
     }
 
-    for (int i = 0; i < K && front != nullptr; i++)
+    while (buffer.size > 0)
     {
-        dequeue();
+        enqueue(buffer.dequeue());
     }
 
-    while (front != nullptr)
+    if (!inserted)
     {
-        temp.enqueue(dequeue());
-    }
-
-    while (temp.front != nullptr)
-    {
-        enqueue(temp.dequeue());
+        cout << "Элемент не найден!\n";
     }
 }
 
-void Queue::print()
+void Queue::insertK(int index, int K)
 {
+    if (index < 1 || index > size + 1 || K < 0)
+    {
+        cout << "Неверные данные!\n";
+        return;
+    }
+
+    if (K == 0)
+    {
+        return;
+    }
+
+    Queue buffer;
+    int count = size;
+
+    for (int i = 1; i <= count; i++)
+    {
+        if (i == index)
+        {
+            for (int j = 0; j < K; j++)
+            {
+                int value;
+
+                cout << "Введите элемент: ";
+                cin >> value;
+
+                buffer.enqueue(value);
+            }
+        }
+
+        buffer.enqueue(dequeue());
+    }
+
+    if (index == count + 1)
+    {
+        for (int i = 0; i < K; i++)
+        {
+            int value;
+
+            cout << "Введите элемент: ";
+            cin >> value;
+
+            buffer.enqueue(value);
+        }
+    }
+
+    while (buffer.size > 0)
+    {
+        enqueue(buffer.dequeue());
+    }
+}
+
+void Queue::eraseK(int index, int K)
+{
+    if (index < 1 || index > size || K < 0)
+    {
+        cout << "Неверные данные!\n";
+        return;
+    }
+
+    if (K == 0)
+    {
+        return;
+    }
+
+    Queue buffer;
+    int count = size;
+
+    for (int i = 1; i <= count; i++)
+    {
+        int value = dequeue();
+
+        if (i < index || i >= index + K)
+        {
+            buffer.enqueue(value);
+        }
+    }
+
+    while (buffer.size > 0)
+    {
+        enqueue(buffer.dequeue());
+    }
+}
+
+void Queue::coutt()
+{
+    if (front == nullptr)
+    {
+        cout << "Очередь пуста!\n";
+        return;
+    }
+
     Node* current = front;
 
     while (current != nullptr)
@@ -152,13 +235,85 @@ void Queue::print()
     cout << endl;
 }
 
+void Queue::printSort()
+{
+    cout << "Очередь: ";
+    coutt();
+}
+
+void Queue::insertSorted(int value)
+{
+    Queue buffer;
+    bool inserted = false;
+    int count = size;
+
+    for (int i = 0; i < count; i++)
+    {
+        int current = dequeue();
+
+        if (!inserted && value > current)
+        {
+            buffer.enqueue(value);
+            inserted = true;
+        }
+
+        buffer.enqueue(current);
+    }
+
+    if (!inserted)
+    {
+        buffer.enqueue(value);
+    }
+
+    while (buffer.size > 0)
+    {
+        enqueue(buffer.dequeue());
+    }
+}
+
+void Queue::sortInsertion()
+{
+    Queue sorted;
+
+    while (size > 0)
+    {
+        int value = dequeue();
+
+        sorted.insertSorted(value);
+
+        cout << "Очередь: ";
+        sorted.coutt();
+    }
+
+    while (sorted.size > 0)
+    {
+        enqueue(sorted.dequeue());
+    }
+}
+
+void Queue::sortDescending()
+{
+    if (size < 2)
+    {
+        cout << "Недостаточно элементов для сортировки!\n";
+        return;
+    }
+
+    cout << "\nСортировка вставками по убыванию:\n";
+
+    sortInsertion();
+
+    cout << "Итоговая очередь: ";
+    coutt();
+}
+
 void Queue::save()
 {
     ofstream file("queue.txt");
 
-    if (!file)
+    if (!file.is_open())
     {
-        cout << "Ошибка открытия файла!" << endl;
+        cout << "Ошибка открытия файла!\n";
         return;
     }
 
@@ -171,7 +326,8 @@ void Queue::save()
     }
 
     file.close();
-    cout << "Очередь записана в файл!" << endl;
+
+    cout << "Очередь сохранена!\n";
 }
 
 void Queue::destroy()
@@ -180,17 +336,15 @@ void Queue::destroy()
     {
         dequeue();
     }
-
-    rear = nullptr;
 }
 
 void Queue::load()
 {
     ifstream file("queue.txt");
 
-    if (!file)
+    if (!file.is_open())
     {
-        cout << "Ошибка открытия файла!" << endl;
+        cout << "Ошибка открытия файла!\n";
         return;
     }
 
@@ -204,7 +358,8 @@ void Queue::load()
     }
 
     file.close();
-    cout << "Очередь восстановлена!" << endl;
+
+    cout << "Очередь восстановлена!\n";
 }
 
 int main()
@@ -213,58 +368,72 @@ int main()
 
     Queue queue;
 
-    int n, value;
+    int n;
+    int value;
+    int number;
+    int K;
+    int key;
 
-    cout << "Количество элементов: ";
+    cout << "Введите количество элементов: ";
     cin >> n;
 
     for (int i = 0; i < n; i++)
     {
         cout << "Введите элемент: ";
         cin >> value;
-        queue.enqueue(value);
+
+        queue.pushBack(value);
     }
 
-    cout << "Исходная очередь: ";
-    queue.print();
+    cout << "\nИсходная очередь:\n";
+    queue.coutt();
 
-    int number, K;
-
-    cout << "Номер элемента для удаления: ";
+    cout << "\nВведите номер элемента для удаления: ";
     cin >> number;
 
-    cout << "Количество элементов K: ";
+    cout << "Введите количество элементов для удаления: ";
     cin >> K;
 
     queue.eraseK(number, K);
 
-    cout << "После удаления: ";
-    queue.print();
+    cout << "\nПосле удаления:\n";
+    queue.coutt();
 
-    int key, newValue;
-
-    cout << "Введите ключ: ";
+    cout << "\nПеред каким элементом добавить новый элемент: ";
     cin >> key;
 
-    cout << "Введите новый элемент: ";
-    cin >> newValue;
+    cout << "Введите значение нового элемента: ";
+    cin >> value;
 
-    queue.insertBefore(key, newValue);
+    queue.insertBefore(key, value);
 
-    cout << "После добавления: ";
-    queue.print();
+    cout << "\nПосле добавления:\n";
+    queue.coutt();
+
+    cout << "\nВведите индекс для добавления K элементов: ";
+    cin >> number;
+
+    cout << "Введите количество элементов: ";
+    cin >> K;
+
+    queue.insertK(number, K);
+
+    cout << "\nПосле добавления K элементов:\n";
+    queue.coutt();
 
     queue.save();
 
     queue.destroy();
 
-    cout << "После уничтожения: ";
-    queue.print();
+    cout << "\nПосле уничтожения:\n";
+    queue.coutt();
 
     queue.load();
 
-    cout << "После восстановления: ";
-    queue.print();
+    cout << "\nПосле восстановления:\n";
+    queue.coutt();
+
+    queue.sortDescending();
 
     queue.destroy();
 

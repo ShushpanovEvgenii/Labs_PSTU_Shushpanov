@@ -24,6 +24,8 @@ struct DoubleList
     void insertBefore(int key, int value);
     void eraseK(int number, int K);
     void print();
+    void printSort(Node* sorted, Node* current);
+    void sortDescending();
     void save();
     void destroy();
     void load();
@@ -153,6 +155,90 @@ void DoubleList::print()
     cout << endl;
 }
 
+void DoubleList::printSort(Node* sorted, Node* current)
+{
+    Node* temp = sorted;
+
+    while (temp != nullptr)
+    {
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+
+    cout << "| ";
+
+    temp = current;
+
+    while (temp != nullptr)
+    {
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+
+    cout << endl;
+}
+
+void DoubleList::sortDescending()
+{
+    if (head == nullptr || head->next == nullptr)
+    {
+        cout << "Недостаточно элементов для сортировки!\n";
+        return;
+    }
+
+    Node* sorted = head;
+    Node* current = head->next;
+
+    sorted->next = nullptr;
+
+    cout << "\nСортировка двунаправленного списка по убыванию:\n";
+
+    printSort(sorted, current);
+
+    while (current != nullptr)
+    {
+        Node* next = current->next;
+
+        if (current->data > sorted->data)
+        {
+            current->next = sorted;
+            sorted = current;
+        }
+        else
+        {
+            Node* temp = sorted;
+
+            while (temp->next != nullptr &&
+                temp->next->data >= current->data)
+            {
+                temp = temp->next;
+            }
+
+            current->next = temp->next;
+            temp->next = current;
+        }
+
+        printSort(sorted, next);
+
+        current = next;
+    }
+
+    head = sorted;
+    tail = head;
+    head->prev = nullptr;
+
+    while (tail->next != nullptr)
+    {
+        tail->next->prev = tail;
+        tail = tail->next;
+    }
+
+    tail->next = nullptr;
+
+    cout << "Итоговый список: ";
+    print();
+}
+
 void DoubleList::save()
 {
     ofstream file("doublelist.txt");
@@ -268,6 +354,8 @@ int main()
 
     cout << "После восстановления: ";
     list.print();
+
+    list.sortDescending();
 
     list.destroy();
 
